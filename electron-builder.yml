@@ -1,0 +1,19 @@
+appId: com.contili.calculator
+productName: CONTILI
+directories:
+  output: out
+  buildResources: Imagens
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+win:
+  icon: Imagens/calculadora-contili.ico
+  target:
+    - nsis
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: CONTILI

@@ -1,0 +1,152 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&family=Roboto+Mono:wght@400;500&display=swap');
+
+/* ==================== RESET ==================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  height: 100%;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ==================== CSS VARIABLES - TEMA CLARO ==================== */
+:root {
+  /* Background */
+  --bg-primary: #F5F7FA;
+  --bg-secondary: #FFFFFF;
+  --bg-tape: #FAFBFC;
+  --bg-header: #FFFFFF;
+
+  /* Display */
+  --display-bg: #1E293B;
+  --display-text: #10B981;
+  --display-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+
+  /* Buttons */
+  --btn-number: #FFFFFF;
+  --btn-number-hover: #F1F5F9;
+  --btn-number-text: #1E293B;
+  --btn-operation: #3B82F6;
+  --btn-operation-hover: #2563EB;
+  --btn-operation-text: #FFFFFF;
+  --btn-special: #8B5CF6;
+  --btn-special-hover: #7C3AED;
+  --btn-special-text: #FFFFFF;
+  --btn-memory: #EF4444;
+  --btn-memory-hover: #DC2626;
+  --btn-memory-text: #FFFFFF;
+  --btn-enter: #10B981;
+  --btn-enter-hover: #059669;
+  --btn-enter-text: #FFFFFF;
+
+  /* Text */
+  --text-primary: #1E293B;
+  --text-secondary: #64748B;
+  --text-tape: #475569;
+  --text-muted: #94A3B8;
+  --text-memory: #3B82F6;
+  /* Azul para memória */
+
+  /* Borders */
+  --border-color: #E2E8F0;
+  --border-radius: 8px;
+  --border-radius-sm: 4px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+
+  /* Spacing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 300ms ease;
+}
+
+/* ==================== TEMA ESCURO ==================== */
+[data-theme="dark"] {
+  --bg-primary: #0F172A;
+  --bg-secondary: #1E293B;
+  --bg-tape: #334155;
+  --bg-header: #1E293B;
+
+  --display-bg: #000000;
+  --display-text: #34D399;
+  --display-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+
+  --btn-number: #334155;
+  --btn-number-hover: #475569;
+  --btn-number-text: #F1F5F9;
+  --btn-operation: #3B82F6;
+  --btn-operation-hover: #2563EB;
+  --btn-special: #A78BFA;
+  --btn-special-hover: #8B5CF6;
+  --btn-memory: #EF4444;
+  --btn-memory-hover: #DC2626;
+  --btn-enter: #10B981;
+  --btn-enter-hover: #059669;
+
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-tape: #CBD5E1;
+  --text-muted: #64748B;
+  --text-memory: #60A5FA;
+  /* Azul mais claro para tema escuro */
+
+  --border-color: #334155;
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+}
+
+/* ==================== UTILITIES ==================== */
+.no-select {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* ==================== SCROLLBAR ==================== */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-tape);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}

@@ -1,0 +1,89 @@
+.keypadContainer {
+    padding: 0 var(--spacing-md) var(--spacing-md);
+}
+
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--spacing-xs);
+}
+
+.btn {
+    height: 48px;
+    border: none;
+    border-radius: var(--border-radius-sm);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid transparent;
+    font-family: 'Inter', sans-serif;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.btn:active {
+    transform: translateY(0) scale(0.98);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Variants */
+.btn-number {
+    background: var(--btn-number);
+    color: var(--btn-number-text);
+    border-color: var(--border-color);
+}
+
+.btn-number:hover {
+    background: var(--btn-number-hover);
+}
+
+.btn-operation {
+    background: var(--btn-operation);
+    color: var(--btn-operation-text);
+}
+
+.btn-operation:hover {
+    background: var(--btn-operation-hover);
+}
+
+.btn-memory {
+    background: var(--btn-memory);
+    color: var(--btn-memory-text);
+}
+
+.btn-memory:hover {
+    background: var(--btn-memory-hover);
+}
+
+.btn-special {
+    background: var(--btn-special);
+    color: var(--btn-special-text);
+}
+
+.btn-special:hover {
+    background: var(--btn-special-hover);
+}
+
+.btn-enter {
+    background: var(--btn-enter);
+    color: var(--btn-enter-text);
+    font-size: 24px;
+}
+
+.btn-enter:hover {
+    background: var(--btn-enter-hover);
+}
+
+/* Column spans */
+.col-2 {
+    grid-column: span 2;
+}
+
+.col-3 {
+    grid-column: span 3;
+}

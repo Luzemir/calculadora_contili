@@ -1,0 +1,52 @@
+.calculator {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.content {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+}
+
+.calculatorPanel {
+    width: 280px;
+    /* Largura reduzida para deixar o teclado mais estreito */
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    border-left: 1px solid var(--border-color);
+}
+
+.compactPanel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin: 0 auto;
+    overflow: hidden;
+    background: var(--bg-tape);
+}
+
+.compactPanel>div:first-child {
+    margin-bottom: 0px;
+}
+
+.compact .content {
+    flex-direction: column;
+    align-items: center;
+}
+
+.content> :first-child {
+    flex: 1;
+}

@@ -1,0 +1,41 @@
+.displayContainer {
+    position: relative;
+    margin: var(--spacing-md);
+    margin-bottom: var(--spacing-sm);
+}
+
+.memoryIndicator {
+    position: absolute;
+    top: 4px;
+    left: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--btn-memory);
+    background: var(--display-bg);
+    padding: 1px 4px;
+    border-radius: 2px;
+    z-index: 1;
+}
+
+.display {
+    background: var(--display-bg);
+    color: var(--display-text);
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 24px;
+    font-weight: 700;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--border-radius-sm);
+    text-align: right;
+    box-shadow: var(--display-shadow);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    letter-spacing: 0.5px;
+    user-select: none;
+}
+
+.display::selection {
+    background: transparent;
+}
