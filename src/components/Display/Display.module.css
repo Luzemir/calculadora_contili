@@ -39,3 +39,50 @@
 .display::selection {
     background: transparent;
 }
+
+.modeLabel {
+    position: absolute;
+    top: 4px;
+    right: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    letter-spacing: 1px;
+}
+
+.dateMode {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.05);
+    color: #10b981;
+}
+
+.timeMode {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.05);
+    color: #f59e0b;
+}
+
+[data-theme='dark'] .dateMode {
+    background: rgba(16, 185, 129, 0.15);
+}
+
+[data-theme='dark'] .timeMode {
+    background: rgba(245, 158, 11, 0.15);
+}
+
+.errorMode {
+    border-color: #ef4444 !important;
+    color: #ef4444 !important;
+    animation: errorPulse 1s ease-in-out infinite;
+}
+
+[data-theme='dark'] .errorMode {
+    border-color: #f87171 !important;
+    color: #f87171 !important;
+    background: rgba(239, 68, 68, 0.15);
+}
+
+@keyframes errorPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}

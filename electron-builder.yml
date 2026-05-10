@@ -8,9 +8,12 @@ files:
   - dist-electron/**/*
   - package.json
 win:
-  icon: Imagens/calculadora-contili.ico
+  icon: Imagens/calculadora contili.png
+  cscLink: build/certificate.pfx
+  # Password via env var: set CSC_KEY_PASSWORD before building
   target:
     - nsis
+    - portable
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true

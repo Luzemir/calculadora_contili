@@ -12,13 +12,16 @@
     height: 48px;
     border: none;
     border-radius: var(--border-radius-sm);
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     transition: all var(--transition-fast);
     box-shadow: var(--shadow-sm);
     border: 1px solid transparent;
     font-family: 'Inter', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .btn:hover {
@@ -29,6 +32,11 @@
 .btn:active {
     transform: translateY(0) scale(0.98);
     box-shadow: var(--shadow-sm);
+}
+
+.btn:focus-visible {
+    outline: 2px solid var(--btn-operation);
+    outline-offset: 2px;
 }
 
 /* Variants */
@@ -69,10 +77,30 @@
     background: var(--btn-special-hover);
 }
 
+.btn-tax {
+    background: #10b981;
+    /* Emeral 500 */
+    color: white;
+}
+
+.btn-tax:hover {
+    background: #059669;
+}
+
+.btn-financial {
+    background: #8b5cf6;
+    /* Violet 500 */
+    color: white;
+}
+
+.btn-financial:hover {
+    background: #7c3aed;
+}
+
 .btn-enter {
     background: var(--btn-enter);
     color: var(--btn-enter-text);
-    font-size: 24px;
+    font-size: 20px;
 }
 
 .btn-enter:hover {

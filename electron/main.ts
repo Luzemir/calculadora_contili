@@ -14,6 +14,8 @@ function createWindow() {
         height: 650,
         minWidth: 280,
         minHeight: 400,
+        show: false,
+        backgroundColor: '#0F172A',
         title: 'CONTILI - Calculadora de Mesa',
         icon: path.join(__dirname, '../Imagens/calculadora-contili.ico'),
         webPreferences: {
@@ -25,10 +27,12 @@ function createWindow() {
         resizable: true,
     });
 
-    // Load URL
+    mainWindow.once('ready-to-show', () => {
+        mainWindow?.show();
+    });
+
     if (!app.isPackaged && process.env.VITE_DEV_SERVER_URL) {
         mainWindow.loadURL(process.env.VITE_DEV_SERVER_URL);
-        // mainWindow.webContents.openDevTools();
     } else {
         mainWindow.loadFile(path.join(process.env.DIST!, 'index.html'));
     }

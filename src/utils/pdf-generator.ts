@@ -4,50 +4,65 @@ import { TapeEntry } from '../store/types';
 export function exportTapeToPDF(tapeEntries: TapeEntry[]): void {
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.width;
-    const center = pageWidth / 2;
-    const tapeWidth = 80; // Largura simulada da bobina
-    const leftMargin = center - (tapeWidth / 2);
-    const rightMargin = center + (tapeWidth / 2);
+    const pageHeight = doc.internal.pageSize.height;
 
-    // Header
+    const margin = 10;
+    const numCols = 3;
+    const colWidth = (pageWidth - (margin * 2)) / numCols;
+
+    // Header fixo na primeira página
     doc.setFont('courier', 'bold');
-    doc.setFontSize(16);
-    doc.text('C O N T I L I', center, 20, { align: 'center' });
+    doc.setFontSize(14);
+    doc.text('C O N T I L I', pageWidth / 2, 15, { align: 'center' });
 
     doc.setFont('courier', 'normal');
-    doc.setFontSize(10);
-    doc.text('Calculadora de Mesa Profissional', center, 28, { align: 'center' });
+    doc.setFontSize(9);
+    doc.text('Calculadora de Mesa Profissional', pageWidth / 2, 21, { align: 'center' });
 
     const now = new Date();
     const dateStr = now.toLocaleString('pt-BR');
-    doc.text(`Data: ${dateStr}`, center, 36, { align: 'center' });
+    doc.text(`Data: ${dateStr}`, pageWidth / 2, 26, { align: 'center' });
 
-    // Initial Line separator
-    doc.setDrawColor(220, 220, 220);
-    doc.line(center - 50, 42, center + 50, 42);
+    doc.setDrawColor(200, 200, 200);
+    doc.line(margin, 30, pageWidth - margin, 30);
 
-    // Tape entries
-    let y = 50;
-    const lineHeight = 7;
-    const pageHeight = doc.internal.pageSize.height;
+    // Tape entries logic
+    let currentY = 38;
+    let currentCol = 0;
+    const startY = 38;
+    const maxY = pageHeight - 15;
+    const lineHeight = 5; // Menor para fonte 10pt
+
+    doc.setFontSize(10);
 
     tapeEntries.forEach((entry) => {
-        // Check if need new page
-        if (y > pageHeight - 30) {
-            doc.addPage();
-            y = 20;
+        // Verifica se precisa mudar de coluna ou de página
+        if (currentY > maxY) {
+            currentCol++;
+            if (currentCol >= numCols) {
+                doc.addPage();
+                currentCol = 0;
+                currentY = 15; // Inicia mais alto nas páginas seguintes
+            } else {
+                currentY = currentCol === 0 ? startY : (doc.internal.pageSize.height > pageHeight ? 15 : 38);
+                // Ajuste: se for a primeira página, manter o header. Se for página nova, usar topo.
+                // Simplificação: nas páginas seguintes ao header, o startY pode ser menor.
+                const isFirstPage = doc.internal.pages.length === 2; // jsPDF inicia array em 1 e tem um extra? Verificação simples:
+                currentY = isFirstPage ? 38 : 15;
+            }
         }
 
+        const colStartX = margin + (currentCol * colWidth);
+        const colEndX = colStartX + colWidth - 5; // Margem interna da coluna
+
         if (entry.isSeparator) {
-            // Desenha linha de separação fina (ex: antes do Total)
-            doc.setDrawColor(180, 180, 180);
-            doc.line(leftMargin + 10, y - 3, rightMargin - 10, y - 3);
+            doc.setDrawColor(200, 200, 200);
+            doc.line(colStartX + 5, currentY - 2, colEndX, currentY - 2);
             return;
         }
 
         if (!entry.value && !entry.symbol) {
-            // Salto de linha (espaço vazio na fita)
-            y += lineHeight;
+            currentY += lineHeight;
             return;
         }
 
@@ -56,29 +71,37 @@ export function exportTapeToPDF(tapeEntries: TapeEntry[]): void {
         const numValue = parseFloat(cleanValue);
 
         if (entry.isMemory) {
-            doc.setTextColor(59, 130, 246); // Azul (var --text-memory)
+            doc.setTextColor(59, 130, 246);
         } else if (!isNaN(numValue) && numValue < 0) {
-            doc.setTextColor(239, 68, 68); // Vermelho (var --btn-memory)
+            doc.setTextColor(239, 68, 68);
         } else {
-            doc.setTextColor(40, 40, 45); // Quase preto
+            doc.setTextColor(40, 40, 45);
         }
 
         doc.setFont('courier', 'normal');
-        doc.setFontSize(12);
+        doc.setFontSize(10);
 
-        // Alinhamento profissional: Valor à direita, símbolo logo após
-        // entry.value é o número formatado (ex: "1.234,50")
-        doc.text(entry.value, rightMargin - 15, y, { align: 'right' });
-        doc.text(entry.symbol || '', rightMargin - 5, y, { align: 'right' });
+        // Render comment if exists
+        if (entry.comment) {
+            doc.setFontSize(7);
+            doc.setTextColor(150, 150, 150);
+            const truncatedComment = entry.comment.length > 15 ? entry.comment.slice(0, 12) + '...' : entry.comment;
+            doc.text(truncatedComment, colStartX + 2, currentY);
+            doc.setFontSize(10);
+            doc.setTextColor(40, 40, 45);
+        }
 
-        y += lineHeight;
+        // Valor e Símbolo
+        doc.text(entry.value, colEndX - 6, currentY, { align: 'right' });
+        doc.text(entry.symbol || '', colEndX, currentY, { align: 'right' });
+
+        currentY += lineHeight;
     });
 
     // Footer
-    y += 10;
-    doc.setTextColor(150, 150, 150);
-    doc.setFontSize(8);
-    doc.text('--- Fim da Fita ---', center, y, { align: 'center' });
+    doc.setTextColor(180, 180, 180);
+    doc.setFontSize(7);
+    doc.text('--- Fim da Fita ---', pageWidth / 2, pageHeight - 5, { align: 'center' });
 
     // Save
     const timestamp = Date.now();

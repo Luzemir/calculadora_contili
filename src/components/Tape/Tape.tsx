@@ -1,66 +1,123 @@
-import { FC, useEffect, useRef } from 'react';
+import { FC, useEffect, useRef, useState } from 'react';
 import { useCalculatorStore } from '../../store/calculator-store';
 import { exportTapeToPDF } from '../../utils/pdf-generator';
 import styles from './Tape.module.css';
 
 const Tape: FC = () => {
-    const tape = useCalculatorStore((state) => state.tape);
-    const keepHistory = useCalculatorStore((state) => state.keepHistory);
-    const clearTape = useCalculatorStore((state) => state.clearTape);
-    const toggleKeepHistory = useCalculatorStore((state) => state.toggleKeepHistory);
-    const skipLine = useCalculatorStore((state) => state.skipLine);
+    const {
+        tapes,
+        activeTapeId,
+        keepHistory,
+        clearTape,
+        toggleKeepHistory,
+        skipLine,
+        addTape,
+        switchTape,
+        deleteTape,
+        renameTape,
+        updateEntryComment
+    } = useCalculatorStore();
+
+    const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+    const [editingTapeId, setEditingTapeId] = useState<string | null>(null);
     const tapeContentRef = useRef<HTMLDivElement>(null);
 
-    // Auto-scroll to bottom on new entries
+    const activeTape = tapes.find(t => t.id === activeTapeId);
+    const tapeEntries = activeTape?.entries || [];
+
     useEffect(() => {
         if (tapeContentRef.current) {
             tapeContentRef.current.scrollTop = tapeContentRef.current.scrollHeight;
         }
-    }, [tape]);
+    }, [tapeEntries]);
 
     const handleExportPDF = () => {
-        if (tape.length > 0) {
-            exportTapeToPDF(tape);
+        if (tapeEntries.length > 0) {
+            exportTapeToPDF(tapeEntries);
         }
     };
 
     const isNegative = (value: string) => {
         const cleanValue = value.replace(/\./g, '').replace(/,/g, '.').trim();
-        return parseFloat(cleanValue) < 0;
+        const num = parseFloat(cleanValue);
+        return !isNaN(num) && num < 0;
     };
 
     return (
         <div className={styles.tapeContainer}>
+            {/* Multi-Tape Tabs */}
+            <div className={styles.tabsContainer}>
+                {tapes.map(tape => (
+                    <div
+                        key={tape.id}
+                        className={`${styles.tab} ${tape.id === activeTapeId ? styles.activeTab : ''}`}
+                        onClick={() => switchTape(tape.id)}
+                    >
+                        {editingTapeId === tape.id ? (
+                            <input
+                                autoFocus
+                                className={styles.tabInput}
+                                defaultValue={tape.name}
+                                onBlur={(e) => {
+                                    renameTape(tape.id, e.target.value);
+                                    setEditingTapeId(null);
+                                }}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        renameTape(tape.id, e.currentTarget.value);
+                                        setEditingTapeId(null);
+                                    }
+                                }}
+                            />
+                        ) : (
+                            <span onDoubleClick={() => setEditingTapeId(tape.id)}>{tape.name}</span>
+                        )}
+                        {tapes.length > 1 && (
+                            <button
+                                className={styles.closeTab}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    deleteTape(tape.id);
+                                }}
+                            >
+                                ×
+                            </button>
+                        )}
+                    </div>
+                ))}
+                <button className={styles.addTab} onClick={() => addTape()} title="Nova Fita">+</button>
+            </div>
+
             <div className={styles.tapeHeader}>
                 <span className={styles.title}>FITA</span>
                 <div className={styles.actions}>
                     <button
                         className={`${styles.actionBtn} ${keepHistory ? styles.active : styles.dimmed}`}
                         onClick={toggleKeepHistory}
-                        title={keepHistory ? "Histórico: Mantendo (Ctrl+H)" : "Histórico: Limpando (Ctrl+H)"}
+                        title={keepHistory ? "Histórico: Mantendo" : "Histórico: Limpando"}
                     >
                         💾
                     </button>
                     <button
                         className={styles.actionBtn}
                         onClick={skipLine}
-                        title="Saltar linha (Seta Baixo)"
+                        title="Saltar linha"
                     >
                         ⬇️
                     </button>
                     <button
-                        className={styles.actionBtn}
+                        className={`${styles.actionBtn} ${styles.btnClear}`}
                         onClick={clearTape}
-                        disabled={tape.length === 0}
-                        title="Limpar fita (Ctrl+Esc)"
+                        disabled={tapeEntries.length === 0}
+                        title="Limpar fita"
                     >
                         🗑️
                     </button>
                     <button
-                        className={styles.actionBtn}
+                        className={`${styles.actionBtn} ${styles.btnPDF}`}
                         onClick={handleExportPDF}
-                        disabled={tape.length === 0}
-                        title="Exportar PDF (Ctrl+P)"
+                        disabled={tapeEntries.length === 0}
+                        title="Exportar PDF"
                     >
                         📄
                     </button>
@@ -68,11 +125,11 @@ const Tape: FC = () => {
             </div>
 
             <div className={styles.tapeContent} ref={tapeContentRef}>
-                {tape.length === 0 ? (
+                {tapeEntries.length === 0 ? (
                     <div className={styles.emptyState}>Sem registros</div>
                 ) : (
                     <div className={styles.entries}>
-                        {tape.map((entry) => {
+                        {tapeEntries.map((entry) => {
                             if (entry.isSeparator) {
                                 return <div key={entry.id} className={styles.separator} />;
                             }
@@ -82,9 +139,36 @@ const Tape: FC = () => {
                             return (
                                 <div
                                     key={entry.id}
-                                    className={`${styles.entry} ${isNegative(entry.value) ? styles.negative : ''} ${entry.isMemory ? styles.memory : ''}`}
+                                    className={`${styles.entry} ${isNegative(entry.value) ? styles.negative : ''} ${entry.isMemory ? styles.memory : ''} ${entry.symbol === 'C*' ? styles.cancelled : ''}`}
                                 >
-                                    <span className={styles.value}>{entry.value}</span>
+                                    <div className={styles.entryData}>
+                                        {editingCommentId === entry.id ? (
+                                            <input
+                                                autoFocus
+                                                className={styles.commentInput}
+                                                defaultValue={entry.comment}
+                                                onBlur={(e) => {
+                                                    updateEntryComment(entry.id, e.target.value);
+                                                    setEditingCommentId(null);
+                                                }}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter') {
+                                                        updateEntryComment(entry.id, e.currentTarget.value);
+                                                        setEditingCommentId(null);
+                                                    }
+                                                }}
+                                            />
+                                        ) : (
+                                            <span
+                                                className={styles.comment}
+                                                onDoubleClick={() => setEditingCommentId(entry.id)}
+                                                title="Clique duplo para comentar"
+                                            >
+                                                {entry.comment || (entry.value ? '...' : '')}
+                                            </span>
+                                        )}
+                                        <span className={styles.value}>{entry.value}</span>
+                                    </div>
                                     <span className={styles.symbol}>{entry.symbol}</span>
                                 </div>
                             );

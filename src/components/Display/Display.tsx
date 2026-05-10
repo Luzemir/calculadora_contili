@@ -1,24 +1,32 @@
 import { FC } from 'react';
 import { useCalculatorStore } from '../../store/calculator-store';
-import { formatDisplay, parseDisplayValue } from '../../core/formatter';
+import { AppMode } from '../../store/types';
 import styles from './Display.module.css';
 
 const Display: FC = () => {
-    const display = useCalculatorStore((state) => state.display);
-    const hasMemory = useCalculatorStore((state) => state.hasMemory);
-    const decimalPlaces = useCalculatorStore((state) => state.decimalPlaces);
+    const { display, tapes, activeTapeId, calcMode, displayError } = useCalculatorStore();
 
-    const formattedDisplay = formatDisplay(parseDisplayValue(display), decimalPlaces);
+    const activeTape = tapes.find(t => t.id === activeTapeId);
+    const hasMemory = activeTape?.hasMemory || false;
 
-    // Se o usuário acabou de digitar a vírgula, garantimos que ela apareça
-    // Ex: "123," -> formatDisplay retorna "123,00", mas queremos que o usuário sinta que digitou a vírgula
-    // Na verdade, formatDisplay já resolve a máscara #.##0,00 solicitada.
+    const modeClass = calcMode === AppMode.DATE ? styles.dateMode :
+        calcMode === AppMode.TIME ? styles.timeMode : '';
 
     return (
         <div className={styles.displayContainer}>
             {hasMemory && <div className={styles.memoryIndicator}>M</div>}
-            <div className={styles.display}>
-                {formattedDisplay}
+            {calcMode !== AppMode.NORMAL && (
+                <div className={styles.modeLabel}>
+                    {calcMode === AppMode.DATE ? 'DATA' : 'HORA'}
+                </div>
+            )}
+            <div
+                className={`${styles.display} ${modeClass} ${displayError ? styles.errorMode : ''}`}
+                role="status"
+                aria-live="polite"
+                aria-label={`Display: ${display}`}
+            >
+                {display}
             </div>
         </div>
     );

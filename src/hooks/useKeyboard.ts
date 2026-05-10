@@ -23,12 +23,21 @@ export default function useKeyboard() {
         skipLine,
         clearTape,
         toggleKeepHistory,
-        tape,
         display,
+        tapes,
+        activeTapeId,
     } = useCalculatorStore();
+
+    const tapeEntries = tapes.find(t => t.id === activeTapeId)?.entries || [];
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
+            const target = e.target as HTMLElement;
+            // Se o foco estiver em um input ou textarea, ignora os atalhos globais da calculadora
+            if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') {
+                return;
+            }
+
             const key = e.key;
             const isNumpad = e.location === KeyboardEvent.DOM_KEY_LOCATION_NUMPAD;
 
@@ -46,8 +55,12 @@ export default function useKeyboard() {
                 ',',
                 '%',
                 'ArrowDown',
+                'PageDown',
+                'PageUp',
                 'p',
                 'h',
+                'c',
+                'C',
             ];
 
             if (preventDefaultKeys.includes(key) || (e.ctrlKey && (key === 'c' || key === 'v' || key === 'p' || key === 'h'))) {
@@ -66,7 +79,6 @@ export default function useKeyboard() {
                 navigator.clipboard.readText().then((text) => {
                     const cleaned = text.trim().replace(/[^0-9.,]/g, '');
                     if (cleaned) {
-                        // Inputa cada dígito
                         for (const char of cleaned) {
                             if (char === '.' || char === ',') {
                                 inputDecimal();
@@ -83,7 +95,7 @@ export default function useKeyboard() {
 
             if (e.ctrlKey && key === 'p') {
                 // Exportar PDF
-                if (tape.length > 0) exportTapeToPDF(tape);
+                if (tapeEntries.length > 0) exportTapeToPDF(tapeEntries);
                 return;
             }
 
@@ -155,16 +167,29 @@ export default function useKeyboard() {
 
             // ==================== CLEAR ====================
             if (key === 'Escape') {
-                if (e.ctrlKey) {
-                    clearTape();
-                } else {
-                    clear();
-                }
+                clear();
+                return;
+            }
+
+            if ((key === 'c' || key === 'C') && !e.ctrlKey) {
+                clearTape();
                 return;
             }
 
             if (key === 'ArrowDown') {
                 skipLine();
+                return;
+            }
+
+            // ==================== PAGE DOWN = TOTAL ====================
+            if (key === 'PageDown') {
+                total();
+                return;
+            }
+
+            // ==================== PAGE UP = SUBTOTAL ====================
+            if (key === 'PageUp') {
+                subtotal();
                 return;
             }
 
@@ -200,7 +225,7 @@ export default function useKeyboard() {
         skipLine,
         clearTape,
         toggleKeepHistory,
-        tape,
+        tapeEntries,
         display,
     ]);
 }

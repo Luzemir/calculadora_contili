@@ -96,3 +96,37 @@
     background: var(--bg-secondary);
     color: var(--text-primary);
 }
+
+.taxSelector {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg-secondary);
+    padding: 2px 8px;
+    border-radius: var(--border-radius-sm);
+    border: 1px solid var(--border-color);
+}
+
+.taxInput {
+    width: 36px;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: right;
+    outline: none;
+    font-family: inherit;
+}
+
+.taxInput::placeholder {
+    color: var(--text-muted);
+}
+
+.taxLabel,
+.taxUnit {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+}

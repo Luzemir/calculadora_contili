@@ -26,4 +26,10 @@ export default defineConfig({
         outDir: 'dist',
         emptyOutDir: true,
     },
+    // @ts-ignore - vitest config
+    test: {
+        environment: 'happy-dom',
+        globals: true,
+    },
 });
+
