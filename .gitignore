@@ -35,3 +35,11 @@ coverage/
 
 # Electron
 *.tsbuildinfo
+
+# Packaged installers (distributed outside git, not source)
+*.exe
+*.exe.blockmap
+
+# Local AI agent runtime/bootstrap files (not part of the app)
+.claude/
+CargaInicial-skills.md
